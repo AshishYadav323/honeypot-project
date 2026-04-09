@@ -1,0 +1,61 @@
+╔══════════════════════════════════════════════════════╗
+║        HONEYPOT PROJECT — HOW TO RUN                 ║
+╚══════════════════════════════════════════════════════╝
+
+IMPORTANT — FOLDER MUST LOOK LIKE THIS:
+========================================
+
+  honeypot_final/
+  │
+  ├── app.py              ← Run this file!
+  ├── HOW_TO_RUN.txt      ← This file
+  │
+  ├── templates/
+  │   ├── login.html
+  │   ├── dashboard.html
+  │   └── simulate.html
+  │
+  └── logs/
+      └── attack_log.json
+
+
+STEP 1 — Open Command Prompt
+==============================
+  - Press Windows key + R
+  - Type: cmd
+  - Press Enter
+
+STEP 2 — Go to the project folder
+====================================
+  Type this (change the path to where you extracted):
+
+    cd C:\Users\ASHISH\Desktop\honeypot_final
+
+  (Replace "ASHISH" with your Windows username)
+
+STEP 3 — Install Flask (only once)
+=====================================
+    pip install flask
+
+STEP 4 — Run the project
+==========================
+    python app.py
+
+STEP 5 — Open browser
+=======================
+  Login Page  →  http://localhost:5000
+  Dashboard   →  http://localhost:5000/dashboard
+  Simulate    →  http://localhost:5000/simulate
+
+
+DEMO FOR MADAM:
+================
+  1. Open http://localhost:5000/dashboard  (show this first)
+  2. Open new tab → http://localhost:5000
+  3. Type any username + password → Submit
+  4. Switch to dashboard → attack appears!
+  5. Go to Simulate → click Burst Attack → 10 attacks instantly!
+
+STOP THE PROJECT:
+==================
+  Press Ctrl + C  in the Command Prompt window
