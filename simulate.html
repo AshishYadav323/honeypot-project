@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HoneyShield — Attack Simulator</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: #f0f4ff;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1e293b; min-height:100vh;
+}
+header {
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  padding:0 24px; display:flex; align-items:center;
+  justify-content:space-between; height:58px;
+  box-shadow:0 4px 20px rgba(59,130,246,0.3);
+  position:sticky; top:0; z-index:100;
+}
+.logo { display:flex; align-items:center; gap:10px; color:#fff; font-size:20px; font-weight:900; letter-spacing:1px; }
+.logo-icon { font-size:26px; }
+.nav a { color:rgba(255,255,255,0.75); text-decoration:none; font-size:13px; font-weight:600; padding:6px 12px; border-radius:6px; transition:all 0.2s; }
+.nav a:hover { background:rgba(255,255,255,0.15); color:#fff; }
+.nav a.active { background:rgba(255,255,255,0.2); color:#fff; }
+
+.page { max-width:900px; margin:0 auto; padding:30px 20px 60px; }
+
+.page-header { margin-bottom:28px; }
+.page-header h1 { font-size:28px; font-weight:900; color:#1e3a8a; margin-bottom:6px; }
+.page-header p  { font-size:13px; color:#64748b; font-family:"Courier New",monospace; }
+
+/* Cards grid */
+.cards {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:16px; margin-bottom:24px;
+}
+.sim-card {
+  background:#fff; border-radius:16px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.08);
+  padding:26px 24px; text-align:center;
+  transition:transform 0.2s, box-shadow 0.2s;
+  border-top:4px solid transparent;
+}
+.sim-card:hover { transform:translateY(-4px); box-shadow:0 10px 30px rgba(0,0,0,0.13); }
+.sim-card.blue   { border-top-color:#3b82f6; }
+.sim-card.orange { border-top-color:#f59e0b; }
+.sim-card.red    { border-top-color:#ef4444; }
+.sim-card.purple { border-top-color:#8b5cf6; }
+
+.sim-icon { font-size:42px; margin-bottom:14px; display:block; }
+.sim-title { font-size:17px; font-weight:800; color:#1e293b; margin-bottom:8px; }
+.sim-desc  { font-size:12px; color:#64748b; margin-bottom:18px; line-height:1.6; }
+
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  width:100%; padding:12px 20px; border-radius:10px;
+  border:none; cursor:pointer; font-size:14px; font-weight:700;
+  letter-spacing:0.5px; text-decoration:none; transition:all 0.2s;
+}
+.btn-blue   { background:linear-gradient(135deg,#1e3a8a,#3b82f6); color:#fff; box-shadow:0 3px 10px rgba(59,130,246,0.4); }
+.btn-blue:hover   { box-shadow:0 6px 18px rgba(59,130,246,0.55); transform:translateY(-1px); }
+.btn-orange { background:linear-gradient(135deg,#92400e,#f59e0b); color:#fff; box-shadow:0 3px 10px rgba(245,158,11,0.4); }
+.btn-orange:hover { box-shadow:0 6px 18px rgba(245,158,11,0.55); transform:translateY(-1px); }
+.btn-red    { background:linear-gradient(135deg,#991b1b,#ef4444); color:#fff; box-shadow:0 3px 10px rgba(239,68,68,0.4); }
+.btn-red:hover    { box-shadow:0 6px 18px rgba(239,68,68,0.55); transform:translateY(-1px); }
+.btn-purple { background:linear-gradient(135deg,#4c1d95,#8b5cf6); color:#fff; box-shadow:0 3px 10px rgba(139,92,246,0.4); }
+.btn-purple:hover { box-shadow:0 6px 18px rgba(139,92,246,0.55); transform:translateY(-1px); }
+.btn-dash   { background:#fff; color:#1e3a8a; border:2px solid #bfdbfe; margin-top:18px; width:auto; padding:10px 24px; border-radius:8px; }
+.btn-dash:hover { background:#eff6ff; border-color:#3b82f6; }
+
+/* Log panel */
+.log-panel {
+  background:#fff; border-radius:16px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.08); overflow:hidden;
+}
+.lp-head {
+  padding:14px 18px; border-bottom:2px solid #f1f5f9;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:15px; font-weight:800; color:#1e3a8a;
+}
+.lp-cnt {
+  background:#eff6ff; color:#2563eb;
+  border:1px solid #bfdbfe;
+  padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700;
+}
+.terminal {
+  background:#0f172a; padding:16px;
+  font-family:"Courier New",monospace;
+  font-size:12px; height:240px; overflow-y:auto; line-height:1.8;
+}
+.terminal::-webkit-scrollbar { width:4px; }
+.terminal::-webkit-scrollbar-thumb { background:#334155; border-radius:2px; }
+.t-ok  { color:#4ade80; }
+.t-atk { color:#f87171; }
+.t-inf { color:#60a5fa; }
+.t-ts  { color:#475569; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">&#127855;</span>
+    HoneyShield
+  </div>
+  <div class="nav">
+    <a href="/">Honeypot Trap</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/simulate" class="active">Simulate</a>
+  </div>
+</header>
+
+<div class="page">
+
+  <div class="page-header">
+    <h1>&#9889; Attack Simulator</h1>
+    <p>// inject test attack data to demonstrate the honeypot system</p>
+  </div>
+
+  <div class="cards">
+    <div class="sim-card blue">
+      <span class="sim-icon">&#128296;</span>
+      <div class="sim-title">Single Attack</div>
+      <div class="sim-desc">Simulate one random attack such as brute force, SQL injection, or port scan.</div>
+      <button class="btn btn-blue" onclick="simOne()">&#9658; Simulate 1 Attack</button>
+    </div>
+
+    <div class="sim-card orange">
+      <span class="sim-icon">&#128165;</span>
+      <div class="sim-title">Burst Attack (10x)</div>
+      <div class="sim-desc">Simulate 10 attacks at once — like a real coordinated attack campaign.</div>
+      <button class="btn btn-orange" onclick="simBurst()">&#9658; Simulate 10 Attacks</button>
+    </div>
+
+    <div class="sim-card red">
+      <span class="sim-icon">&#129302;</span>
+      <div class="sim-title">Brute Force Attack</div>
+      <div class="sim-desc">Simulate repeated login attempts — the most common real-world attack method.</div>
+      <button class="btn btn-red" onclick="simType('Brute Force')">&#9658; Simulate Brute Force</button>
+    </div>
+
+    <div class="sim-card purple">
+      <span class="sim-icon">&#128137;</span>
+      <div class="sim-title">SQL Injection</div>
+      <div class="sim-desc">Simulate SQL injection in login fields — attacker tries to bypass authentication.</div>
+      <button class="btn btn-purple" onclick="simType('SQL Injection')">&#9658; Simulate SQL Injection</button>
+    </div>
+  </div>
+
+  <div class="log-panel">
+    <div class="lp-head">
+      &#9889; Simulation Log
+      <span id="sim-cnt" class="lp-cnt">0 simulated</span>
+    </div>
+    <div id="terminal" class="terminal">
+      <span class="t-ok">[READY]</span> Simulation engine loaded. Click any button above to begin.<br>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;">
+    <a href="/dashboard" class="btn btn-dash">&#10132; View Live Dashboard</a>
+  </div>
+
+</div>
+
+<script>
+var sc = 0;
+function ts(){ return new Date().toTimeString().slice(0,8); }
+function log(msg, cls){
+  var t = document.getElementById('terminal');
+  t.innerHTML += '<span class="t-ts">['+ts()+']</span> <span class="'+(cls||'t-inf')+'">'+msg+'</span><br>';
+  t.scrollTop = t.scrollHeight;
+  sc++;
+  document.getElementById('sim-cnt').textContent = sc + ' simulated';
+}
+
+async function simOne(){
+  log('Injecting 1 random attack...','t-inf');
+  try {
+    var r = await fetch('/api/simulate',{method:'POST'});
+    var d = await r.json();
+    var e = d.entry;
+    log('['+e.attack_type+'] IP:'+e.ip+' | user:"'+e.username+'" | pass:"'+e.password.slice(0,18)+'" → CAPTURED','t-atk');
+  } catch(err){ log('Error: '+err,'t-atk'); }
+}
+
+async function simBurst(){
+  log('Starting burst attack simulation (10 attacks)...','t-inf');
+  try {
+    var r = await fetch('/api/simulate/burst',{method:'POST'});
+    var d = await r.json();
+    log('Burst COMPLETE — '+d.count+' attacks injected! Open Dashboard to see them.','t-ok');
+  } catch(err){ log('Error: '+err,'t-atk'); }
+}
+
+async function simType(type){
+  log('Simulating '+type+'...','t-inf');
+  try {
+    var r = await fetch('/api/simulate',{method:'POST'});
+    var d = await r.json();
+    var e = d.entry;
+    log('['+type+'] from '+e.ip+' | user:"'+e.username+'" | pass:"'+e.password.slice(0,18)+'" → CAPTURED','t-atk');
+  } catch(err){ log('Error: '+err,'t-atk'); }
+}
+</script>
+</body>
+</html>

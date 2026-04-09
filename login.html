@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HoneyShield — Secure Login</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f0f4ff;
+}
+
+/* ── Left Panel ── */
+.left {
+  width: 55%;
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative circles */
+.left::before {
+  content: '';
+  position: absolute;
+  width: 350px; height: 350px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+  top: -80px; left: -80px;
+}
+.left::after {
+  content: '';
+  position: absolute;
+  width: 250px; height: 250px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.07);
+  bottom: -60px; right: -60px;
+}
+
+.circle-mid {
+  position: absolute;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  bottom: 120px; left: 40px;
+}
+
+.brand {
+  position: relative; z-index: 2;
+  text-align: center;
+  color: #fff;
+}
+.brand-icon {
+  font-size: 70px;
+  margin-bottom: 16px;
+  display: block;
+  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.25));
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+.brand h1 {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+.brand p {
+  font-size: 14px;
+  opacity: 0.85;
+  max-width: 300px;
+  line-height: 1.6;
+}
+
+/* Feature list */
+.features {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 320px;
+  position: relative; z-index: 2;
+}
+.feat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,0.13);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 13px;
+}
+.feat-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+/* ── Right Panel ── */
+.right {
+  width: 45%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  background: #fff;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 380px;
+}
+
+.login-box h2 {
+  font-size: 26px;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-bottom: 6px;
+}
+.login-box .subtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin-bottom: 32px;
+}
+
+/* Top bar */
+.top-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 8px 14px;
+  margin-bottom: 24px;
+  font-size: 11px;
+  color: #3b82f6;
+  font-family: "Courier New", monospace;
+}
+.online-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  margin-right: 5px;
+  animation: blink 1.2s infinite;
+  vertical-align: middle;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* Alert */
+.alert {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-left: 4px solid #ef4444;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  color: #dc2626;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+}
+
+/* Form */
+.field { margin-bottom: 18px; }
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 7px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 14px;
+  color: #1e293b;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: #f8fafc;
+}
+input:focus {
+  border-color: #3b82f6;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(59,130,246,0.12);
+}
+input::placeholder { color: #94a3b8; }
+
+/* Submit */
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.35);
+}
+.submit-btn:hover {
+  background: linear-gradient(135deg, #1e40af, #2563eb);
+  box-shadow: 0 6px 20px rgba(59,130,246,0.5);
+  transform: translateY(-1px);
+}
+.submit-btn:active { transform: translateY(0); }
+
+/* Footer */
+.login-footer {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: "Courier New", monospace;
+}
+.ssl { color: #22c55e; font-weight: 700; }
+
+.warning {
+  margin-top: 18px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 11px;
+  color: #92400e;
+  text-align: center;
+  line-height: 1.6;
+}
+
+@media(max-width:700px){
+  body { flex-direction: column; }
+  .left,.right { width: 100%; }
+  .left { padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Left decorative panel -->
+<div class="left">
+  <div class="circle-mid"></div>
+  <div class="brand">
+    <span class="brand-icon">&#127855;</span>
+    <h1>HoneyShield</h1>
+    <p>Advanced Honeypot Intrusion Detection &amp; Threat Intelligence Platform</p>
+  </div>
+  <div class="features">
+    <div class="feat-item">
+      <span class="feat-icon">&#127919;</span>
+      <span>Real-time attack detection &amp; logging</span>
+    </div>
+    <div class="feat-item">
+      <span class="feat-icon">&#128202;</span>
+      <span>Live dashboard with threat analytics</span>
+    </div>
+    <div class="feat-item">
+      <span class="feat-icon">&#127757;</span>
+      <span>IP geolocation &amp; attacker profiling</span>
+    </div>
+    <div class="feat-item">
+      <span class="feat-icon">&#128276;</span>
+      <span>Instant email alerts on attack</span>
+    </div>
+  </div>
+</div>
+
+<!-- Right login panel -->
+<div class="right">
+  <div class="login-box">
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Sign in to access the Admin Control Panel</p>
+
+    <div class="top-status">
+      <span><span class="online-dot"></span> System Online &nbsp;|&nbsp; SRV-PROD-01</span>
+      <span id="clock">--:--:--</span>
+    </div>
+
+    {% if alert == 'wrong' %}
+    <div class="alert">
+      &#9888; Invalid credentials — Access denied. Attempt has been logged.
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/">
+      <div class="field">
+        <label>&#128100; Username</label>
+        <input type="text" name="username" placeholder="Enter your username" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label>&#128274; Password</label>
+        <input type="password" name="password" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="submit-btn">&#10132; Sign In to Admin Panel</button>
+    </form>
+
+    <div class="login-footer">
+      <span class="ssl">&#10003; SSL / TLS Encrypted</span>
+      <span>v2.4.1 &nbsp;|&nbsp; Authorized Access Only</span>
+    </div>
+
+    <div class="warning">
+      &#9888; Unauthorized access is strictly prohibited.<br>
+      All login attempts are monitored and recorded.
+    </div>
+  </div>
+</div>
+
+<script>
+function tick(){
+  document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8);
+}
+setInterval(tick,1000); tick();
+</script>
+</body>
+</html>

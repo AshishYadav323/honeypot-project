@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HoneyShield — Attack Dashboard</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: #f0f4ff;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1e293b;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+header {
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  padding: 0 24px;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+  position: sticky; top:0; z-index:100;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  color: #fff; font-size: 20px; font-weight: 900;
+  letter-spacing: 1px;
+}
+.logo-icon { font-size: 26px; }
+.h-badge {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; color: #fff;
+  letter-spacing: 1px;
+}
+.h-right {
+  display: flex; align-items: center; gap: 20px;
+}
+.live-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(34,197,94,0.2);
+  border: 1px solid rgba(34,197,94,0.4);
+  border-radius: 20px; padding: 4px 12px;
+  color: #86efac; font-size: 12px; font-weight: 700;
+}
+.live-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:#22c55e;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.4)} }
+.nav a {
+  color: rgba(255,255,255,0.75); text-decoration:none;
+  font-size: 13px; font-weight: 600;
+  padding: 6px 12px; border-radius: 6px;
+  transition: all 0.2s;
+}
+.nav a:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.nav a.active { background: rgba(255,255,255,0.2); color: #fff; }
+#clock { color: rgba(255,255,255,0.7); font-family:"Courier New",monospace; font-size:13px; }
+
+/* ── Page ── */
+.page { max-width:1320px; margin:0 auto; padding:22px 20px 50px; }
+
+/* Action bar */
+.action-row {
+  display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;
+}
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:9px 20px; border-radius:8px;
+  border:none; cursor:pointer;
+  font-size:13px; font-weight:700;
+  letter-spacing:0.5px; text-decoration:none;
+  transition:all 0.2s;
+}
+.btn-blue  { background:linear-gradient(135deg,#1e3a8a,#3b82f6); color:#fff; box-shadow:0 3px 10px rgba(59,130,246,0.35); }
+.btn-blue:hover  { box-shadow:0 5px 18px rgba(59,130,246,0.5); transform:translateY(-1px); }
+.btn-green { background:linear-gradient(135deg,#065f46,#10b981); color:#fff; box-shadow:0 3px 10px rgba(16,185,129,0.35); }
+.btn-green:hover { box-shadow:0 5px 18px rgba(16,185,129,0.5); transform:translateY(-1px); }
+.btn-red   { background:linear-gradient(135deg,#991b1b,#ef4444); color:#fff; box-shadow:0 3px 10px rgba(239,68,68,0.3); }
+.btn-red:hover   { box-shadow:0 5px 18px rgba(239,68,68,0.5); transform:translateY(-1px); }
+.btn-gray  { background:#fff; color:#374151; border:2px solid #e2e8f0; }
+.btn-gray:hover  { border-color:#3b82f6; color:#3b82f6; }
+
+/* ── Stat cards ── */
+.stats-row {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:14px; margin-bottom:18px;
+}
+.stat {
+  background:#fff; border-radius:14px;
+  padding:20px 22px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  position:relative; overflow:hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,0.12); }
+.stat-stripe {
+  position:absolute; top:0; left:0; right:0; height:4px;
+  border-radius:14px 14px 0 0;
+}
+.s-blue   .stat-stripe { background:linear-gradient(90deg,#1e3a8a,#3b82f6); }
+.s-red    .stat-stripe { background:linear-gradient(90deg,#991b1b,#ef4444); }
+.s-orange .stat-stripe { background:linear-gradient(90deg,#92400e,#f59e0b); }
+.s-green  .stat-stripe { background:linear-gradient(90deg,#065f46,#10b981); }
+.stat-ico { font-size:32px; margin-bottom:10px; display:block; }
+.stat-lbl { font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:6px; font-weight:600; }
+.stat-num { font-size:42px; font-weight:900; line-height:1; margin-bottom:4px; }
+.s-blue   .stat-num { color:#1e3a8a; }
+.s-red    .stat-num { color:#ef4444; }
+.s-orange .stat-num { color:#f59e0b; }
+.s-green  .stat-num { color:#10b981; }
+.stat-sub { font-size:12px; color:#94a3b8; }
+
+/* ── Grid ── */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.g3 { display:grid; grid-template-columns:2fr 1fr; gap:14px; margin-bottom:14px; }
+
+/* ── Card ── */
+.card {
+  background:#fff; border-radius:14px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.07); overflow:hidden;
+}
+.card-head {
+  padding:14px 18px;
+  border-bottom:2px solid #f1f5f9;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:14px; font-weight:800; color:#1e3a8a;
+  letter-spacing:0.3px;
+}
+.card-head .pill {
+  background:#eff6ff; color:#3b82f6;
+  border:1px solid #bfdbfe;
+  padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700;
+}
+.card-body { padding:16px 18px; }
+
+/* Bar chart */
+.bar-item { margin-bottom:12px; }
+.bar-lbl  { display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; color:#374151; font-weight:600; }
+.bar-lbl .bv { color:#3b82f6; }
+.bar-track { background:#f1f5f9; border-radius:6px; height:10px; overflow:hidden; }
+.bar-fill  { height:100%; border-radius:6px; background:linear-gradient(90deg,#1e3a8a,#3b82f6); transition:width 0.7s ease; }
+
+/* Country chart */
+.c-item { display:flex; align-items:center; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:13px; }
+.c-item:last-child { border-bottom:none; }
+.c-name { color:#374151; width:120px; flex-shrink:0; font-weight:600; }
+.c-bar  { flex:1; margin:0 12px; height:6px; background:#f1f5f9; border-radius:4px; overflow:hidden; }
+.c-bar-fill { height:100%; background:linear-gradient(90deg,#10b981,#3b82f6); transition:width 0.7s; }
+.c-cnt { font-weight:800; color:#1e3a8a; width:28px; text-align:right; font-size:14px; }
+
+/* Timeline */
+.timeline { display:flex; align-items:flex-end; gap:5px; height:70px; }
+.tl-b {
+  flex:1; border-radius:5px 5px 0 0; min-height:6px;
+  background:linear-gradient(180deg,#3b82f6,#1e3a8a);
+  opacity:0.7; cursor:pointer; transition:opacity 0.2s;
+}
+.tl-b:hover { opacity:1; }
+.tl-b.BF { background:linear-gradient(180deg,#ef4444,#991b1b); }
+.tl-b.SQ { background:linear-gradient(180deg,#f59e0b,#92400e); }
+.tl-b.PS { background:linear-gradient(180deg,#10b981,#065f46); }
+
+/* Terminal */
+.term {
+  background:#0f172a; border-radius:10px;
+  padding:14px; height:185px; overflow-y:auto;
+  font-family:"Courier New",monospace; font-size:11px; line-height:1.8;
+  border:2px solid #1e293b;
+}
+.term::-webkit-scrollbar { width:4px; }
+.term::-webkit-scrollbar-thumb { background:#334155; border-radius:2px; }
+.t-ok  { color:#22c55e; }
+.t-atk { color:#f87171; }
+.t-inf { color:#60a5fa; }
+.t-ts  { color:#475569; }
+
+/* Table */
+.tbl { width:100%; border-collapse:collapse; font-size:13px; }
+.tbl th {
+  text-align:left; padding:11px 14px;
+  background:#f8fafc; color:#475569;
+  font-size:11px; letter-spacing:1px; text-transform:uppercase;
+  border-bottom:2px solid #e2e8f0; font-weight:700;
+}
+.tbl td {
+  padding:11px 14px; border-bottom:1px solid #f1f5f9;
+  vertical-align:middle;
+}
+.tbl tr:hover td { background:#f8fafc; }
+.tbl tr.flash { animation:rowF 0.7s ease; }
+@keyframes rowF { 0%{background:#dbeafe} 100%{background:transparent} }
+
+.ip-cell { color:#1e3a8a; font-weight:700; font-family:"Courier New",monospace; }
+.pw-cell { color:#f59e0b; font-family:"Courier New",monospace; font-size:11px; }
+.ts-cell { color:#94a3b8; font-family:"Courier New",monospace; font-size:11px; }
+
+.badge {
+  display:inline-block; padding:3px 10px;
+  border-radius:20px; font-size:11px; font-weight:700; letter-spacing:0.5px;
+}
+.badge.HIGH   { background:#fef2f2; color:#dc2626; border:1px solid #fca5a5; }
+.badge.MEDIUM { background:#fffbeb; color:#d97706; border:1px solid #fde68a; }
+.badge.LOW    { background:#f0fdf4; color:#16a34a; border:1px solid #86efac; }
+.tbadge {
+  display:inline-block; padding:3px 10px; border-radius:20px;
+  font-size:11px; font-weight:700;
+  background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe;
+}
+
+/* Toast */
+#toast {
+  position:fixed; top:70px; right:18px;
+  background:#fff; border:1px solid #fca5a5;
+  border-left:4px solid #ef4444;
+  border-radius:10px; padding:12px 18px;
+  font-size:13px; color:#dc2626;
+  z-index:9999; opacity:0; transform:translateX(20px);
+  transition:all 0.3s; max-width:300px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.1);
+}
+#toast.show { opacity:1; transform:translateX(0); }
+
+@media(max-width:900px){
+  .stats-row { grid-template-columns:repeat(2,1fr); }
+  .g2,.g3 { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">&#127855;</span>
+    HoneyShield
+    <span class="h-badge">LIVE MONITOR</span>
+  </div>
+  <div class="h-right">
+    <div class="live-badge"><div class="live-dot"></div> CAPTURING</div>
+    <div class="nav">
+      <a href="/">Honeypot Trap</a>
+      <a href="/dashboard" class="active">Dashboard</a>
+      <a href="/simulate">Simulate</a>
+    </div>
+    <span id="clock">--:--:--</span>
+  </div>
+</header>
+
+<div id="toast"><span id="toast-msg"></span></div>
+
+<div class="page">
+
+  <div class="action-row">
+    <button class="btn btn-blue" id="refresh-btn" onclick="manualRefresh()">&#8635; Refresh</button>
+    <a href="/simulate" class="btn btn-green">&#9889; Simulate Attack</a>
+    <button class="btn btn-red" onclick="clearAll()">&#128465; Clear Logs</button>
+    <a href="/" target="_blank" class="btn btn-gray">&#127855; Open Honeypot Trap</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat s-blue">
+      <div class="stat-stripe"></div>
+      <span class="stat-ico">&#127919;</span>
+      <div class="stat-lbl">Total Attacks</div>
+      <div class="stat-num" id="s-total">0</div>
+      <div class="stat-sub">All captured attempts</div>
+    </div>
+    <div class="stat s-red">
+      <div class="stat-stripe"></div>
+      <span class="stat-ico">&#128308;</span>
+      <div class="stat-lbl">High Severity</div>
+      <div class="stat-num" id="s-high">0</div>
+      <div class="stat-sub">Brute Force, SQLi, RCE</div>
+    </div>
+    <div class="stat s-orange">
+      <div class="stat-stripe"></div>
+      <span class="stat-ico">&#128992;</span>
+      <div class="stat-lbl">Medium Severity</div>
+      <div class="stat-num" id="s-med">0</div>
+      <div class="stat-sub">Port Scan, Traversal</div>
+    </div>
+    <div class="stat s-green">
+      <div class="stat-stripe"></div>
+      <span class="stat-ico">&#128994;</span>
+      <div class="stat-lbl">Low Severity</div>
+      <div class="stat-num" id="s-low">0</div>
+      <div class="stat-sub">Probes &amp; recon</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="g2">
+    <div class="card">
+      <div class="card-head">&#128202; Attack Types <span id="cnt-types" class="pill">0 types</span></div>
+      <div class="card-body" id="bar-chart"><span style="color:#94a3b8;font-size:13px;">No data yet — try logging in on the Honeypot!</span></div>
+    </div>
+    <div class="card">
+      <div class="card-head">&#127757; Attack Origins <span id="cnt-countries" class="pill">0 origins</span></div>
+      <div class="card-body" id="country-chart"><span style="color:#94a3b8;font-size:13px;">No data yet</span></div>
+    </div>
+  </div>
+
+  <!-- Timeline + Terminal -->
+  <div class="g3">
+    <div class="card">
+      <div class="card-head">&#128200; Attack Timeline</div>
+      <div class="card-body">
+        <div id="timeline" class="timeline"></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:10px;">Each bar = 1 attack &nbsp;|&nbsp; Hover for details</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">&#9889; Live Terminal</div>
+      <div class="card-body" style="padding:12px;">
+        <div id="terminal" class="term">
+          <div><span class="t-ok">[SYSTEM]</span> HoneyShield initialized. Monitoring for threats...</div>
+          <div><span class="t-ok">[SYSTEM]</span> Auto-refresh every 2 seconds. Attacks appear here instantly.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Table -->
+  <div class="card">
+    <div class="card-head">&#128680; Live Attack Log <span id="cnt-log" class="pill">0 entries</span></div>
+    <div style="overflow-x:auto;">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>#</th><th>Timestamp</th><th>IP Address</th><th>Country</th>
+            <th>Username</th><th>Password Used</th><th>Attack Type</th>
+            <th>Port</th><th>Severity</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:32px;font-size:14px;">
+            No attacks yet — open the Honeypot Trap and try logging in!
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── Manual refresh button with visual feedback ──
+function manualRefresh(){
+  var btn = document.getElementById('refresh-btn');
+  btn.textContent = '⏳ Refreshing...';
+  btn.disabled = true;
+  load().then(function(){
+    btn.innerHTML = '&#10003; Done!';
+    setTimeout(function(){
+      btn.innerHTML = '&#8635; Refresh';
+      btn.disabled = false;
+    }, 1000);
+  });
+}
+
+// ── Track last seen attack ID so terminal never misses anything ──
+var lastSeenId = 0;
+var termLines  = 0;
+var isFirstLoad = true;
+
+// ── Clock ──
+function tick(){
+  document.getElementById('clock').textContent = new Date().toTimeString().slice(0,8);
+}
+setInterval(tick, 1000); tick();
+
+// ── Main load function called every 2 seconds ──
+async function load(){
+  try {
+    var r = await fetch('/api/logs?t=' + Date.now()); // cache-buster
+    if(!r.ok){ console.error('Server error', r.status); return; }
+    var d = await r.json();
+    var s = d.stats;
+
+    // Update stat numbers
+    setNum('s-total', s.total);
+    setNum('s-high',  s.high);
+    setNum('s-med',   s.medium);
+    setNum('s-low',   s.low);
+    document.getElementById('cnt-log').textContent = s.total + ' entries';
+
+    // Update charts
+    renderBars(s.attack_types);
+    renderCountries(s.countries);
+    renderTimeline(s.timeline);
+    renderTable(d.logs);
+
+    // ── Terminal: show every NEW attack we haven't seen yet ──
+    if(d.logs && d.logs.length > 0){
+      // Find all attacks newer than lastSeenId
+      var newAttacks = [];
+      for(var i = 0; i < d.logs.length; i++){
+        var entry = d.logs[i];
+        if(entry.id > lastSeenId){
+          newAttacks.push(entry);
+        }
+      }
+
+      // newAttacks is newest-first, so reverse to show oldest-new first
+      newAttacks.reverse();
+
+      for(var j = 0; j < newAttacks.length; j++){
+        var atk = newAttacks[j];
+        // Don't spam terminal on very first page load if many logs exist
+        if(isFirstLoad && newAttacks.length > 3){
+          // Just show last 3 on first load
+          if(j < newAttacks.length - 3) continue;
+        }
+        addTermLine(atk);
+        // Show toast only for live new attacks (not first load)
+        if(!isFirstLoad){
+          showToast('&#128680; ' + atk.attack_type + ' from ' + atk.ip);
+        }
+        lastSeenId = Math.max(lastSeenId, atk.id);
+      }
+
+      // After first load set lastSeenId to current max
+      if(isFirstLoad && d.logs.length > 0){
+        lastSeenId = d.logs[0].id; // logs[0] is newest (inserted at front)
+        isFirstLoad = false;
+      }
+    }
+
+  } catch(e){
+    console.error('Load error:', e);
+    addTermMsg('ERROR: Could not connect to server. Is app.py running?', 't-atk');
+  }
+}
+
+// ── Animate number counting up ──
+function setNum(id, val){
+  var el = document.getElementById(id);
+  var cur = parseInt(el.textContent) || 0;
+  if(cur === val) return;
+  var i = 0, steps = 20;
+  var timer = setInterval(function(){
+    i++;
+    el.textContent = Math.round(cur + (val - cur) * i / steps);
+    if(i >= steps){ el.textContent = val; clearInterval(timer); }
+  }, 20);
+}
+
+// ── Bar chart for attack types ──
+function renderBars(types){
+  var el = document.getElementById('bar-chart');
+  var keys = Object.keys(types);
+  if(!keys.length){
+    el.innerHTML = '<span style="color:#94a3b8;font-size:13px;">No data yet — try logging in on the Honeypot!</span>';
+    return;
+  }
+  document.getElementById('cnt-types').textContent = keys.length + ' types';
+  var max = Math.max.apply(null, Object.values(types));
+  el.innerHTML = Object.entries(types)
+    .sort(function(a,b){ return b[1] - a[1]; })
+    .map(function(e){
+      return '<div class="bar-item">'
+        + '<div class="bar-lbl"><span>' + e[0] + '</span><span class="bv">' + e[1] + '</span></div>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:' + (e[1]/max*100) + '%"></div></div>'
+        + '</div>';
+    }).join('');
+}
+
+// ── Country chart ──
+function renderCountries(c){
+  var el = document.getElementById('country-chart');
+  var keys = Object.keys(c);
+  if(!keys.length){
+    el.innerHTML = '<span style="color:#94a3b8;font-size:13px;">No data yet</span>';
+    return;
+  }
+  document.getElementById('cnt-countries').textContent = keys.length + ' origins';
+  var max = Math.max.apply(null, Object.values(c));
+  el.innerHTML = Object.entries(c)
+    .sort(function(a,b){ return b[1] - a[1]; })
+    .slice(0, 7)
+    .map(function(e){
+      return '<div class="c-item">'
+        + '<span class="c-name">&#127760; ' + e[0] + '</span>'
+        + '<div class="c-bar"><div class="c-bar-fill" style="width:' + (e[1]/max*100) + '%"></div></div>'
+        + '<span class="c-cnt">' + e[1] + '</span>'
+        + '</div>';
+    }).join('');
+}
+
+// ── Timeline bars ──
+function renderTimeline(tl){
+  var el = document.getElementById('timeline');
+  if(!tl || !tl.length) return;
+  var map = {'Brute Force':'BF','SQL Injection':'SQ','Port Scan':'PS'};
+  el.innerHTML = tl.slice().reverse().map(function(item){
+    var h = 14 + Math.floor(Math.random() * 52);
+    var cls = map[item.type] || '';
+    return '<div class="tl-b ' + cls + '" style="height:' + h + 'px" title="' + item.time + ': ' + item.type + '"></div>';
+  }).join('');
+}
+
+// ── Attack log table ──
+function renderTable(logs){
+  var tb = document.getElementById('tbody');
+  if(!logs || !logs.length){
+    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:32px;font-size:14px;">No attacks yet — open the Honeypot Trap and try logging in!</td></tr>';
+    return;
+  }
+  tb.innerHTML = logs.map(function(l, i){
+    return '<tr class="' + (i === 0 ? 'flash' : '') + '">'
+      + '<td class="ts-cell">'  + l.id        + '</td>'
+      + '<td class="ts-cell">'  + l.timestamp + '</td>'
+      + '<td class="ip-cell">'  + l.ip        + '</td>'
+      + '<td style="color:#374151;font-size:12px;">' + l.country + '</td>'
+      + '<td style="font-weight:600;">' + l.username + '</td>'
+      + '<td class="pw-cell">'  + trunc(l.password, 22) + '</td>'
+      + '<td><span class="tbadge">' + l.attack_type + '</span></td>'
+      + '<td class="ts-cell">'  + l.port      + '</td>'
+      + '<td><span class="badge ' + l.severity + '">' + l.severity + '</span></td>'
+      + '</tr>';
+  }).join('');
+}
+
+function trunc(s, n){ return s && s.length > n ? s.slice(0,n) + '...' : (s || '-'); }
+
+// ── Add one line to the terminal ──
+function addTermLine(e){
+  var t = document.getElementById('terminal');
+  var isBad = (e.attack_type === 'Brute Force' || e.attack_type === 'SQL Injection' || e.attack_type === 'Remote Code Execution');
+  var cls = isBad ? 't-atk' : 't-inf';
+  var pass = e.password ? e.password.slice(0,18) : '';
+  var line = document.createElement('div');
+  line.innerHTML = '<span class="t-ts">[' + e.time + ']</span> '
+    + '<span class="' + cls + '">'
+    + '[' + e.attack_type + '] '
+    + e.ip + ' | '
+    + 'user:"' + e.username + '" | '
+    + 'pass:"' + pass + '" | '
+    + '<span style="color:#f59e0b">' + e.severity + '</span>'
+    + '</span>';
+  t.appendChild(line);
+  t.scrollTop = t.scrollHeight; // auto scroll to bottom
+  termLines++;
+}
+
+// ── Add a plain message to terminal ──
+function addTermMsg(msg, cls){
+  var t = document.getElementById('terminal');
+  var line = document.createElement('div');
+  line.innerHTML = '<span class="' + (cls||'t-inf') + '">' + msg + '</span>';
+  t.appendChild(line);
+  t.scrollTop = t.scrollHeight;
+}
+
+// ── Toast notification ──
+function showToast(msg){
+  var el = document.getElementById('toast');
+  document.getElementById('toast-msg').innerHTML = msg;
+  el.classList.add('show');
+  setTimeout(function(){ el.classList.remove('show'); }, 3000);
+}
+
+// ── Clear all logs ──
+async function clearAll(){
+  if(!confirm('Clear all attack logs? This cannot be undone.')) return;
+  await fetch('/api/clear', {method:'POST'});
+  // Reset state
+  lastSeenId  = 0;
+  isFirstLoad = true;
+  // Clear terminal
+  var t = document.getElementById('terminal');
+  t.innerHTML = '';
+  addTermMsg('[SYSTEM] All logs cleared. Monitoring resumed...', 't-ok');
+  load();
+}
+
+// ── Start: load now, then every 2 seconds ──
+load();
+setInterval(load, 2000);
+</script>
+</body>
+</html>
